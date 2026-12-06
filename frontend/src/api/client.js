@@ -6,7 +6,23 @@ import axios from 'axios';
  * - axios.create() creates an "instance" with default settings (like a base URL), saving us from 
  *   typing '/api' on every single request.
  */
-const client = axios.create({ baseURL: '/api' });
+const rawApiUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, '');
+const baseURL = rawApiUrl ? `${rawApiUrl}/api` : '/api';
+
+const client = axios.create({ baseURL });
+
+export function getWebSocketUrl() {
+  const explicitWsUrl = import.meta.env.VITE_WS_URL?.replace(/\/+$/, '');
+  if (explicitWsUrl) return explicitWsUrl;
+
+  if (rawApiUrl) {
+    const wsOrigin = rawApiUrl.replace(/^http/i, 'ws');
+    return `${wsOrigin}/ws/live`;
+  }
+
+  const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  return `${wsProtocol}//${window.location.host}/ws/live`;
+}
 
 /*Usually used to configure Axios.
  *

@@ -1,20 +1,31 @@
+import os
+from pathlib import Path
 from sqlalchemy import create_engine, event
-from sqlalchemy.orm import declarative_base
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import declarative_base, sessionmaker
 
-SQLALCHEMY_DATABASE_URL = "sqlite:///./monitor.db"
+raw_db_url = os.getenv("DATABASE_URL", "sqlite:///./monitor.db")
+if raw_db_url.startswith("postgres://"):
+    raw_db_url = raw_db_url.replace("postgres://", "postgresql://", 1)
 
-engine = create_engine(
-    SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False}
-)
+SQLALCHEMY_DATABASE_URL = raw_db_url
+is_sqlite = SQLALCHEMY_DATABASE_URL.startswith("sqlite")
 
-# Enable WAL mode for better concurrency with SQLite
-@event.listens_for(engine, "connect")
-def set_sqlite_pragma(dbapi_connection, connection_record):
-    cursor = dbapi_connection.cursor()
-    cursor.execute("PRAGMA journal_mode=WAL")
-    cursor.execute("PRAGMA synchronous=NORMAL")
-    cursor.close()
+if is_sqlite and SQLALCHEMY_DATABASE_URL != "sqlite:///:memory:":
+    db_path = SQLALCHEMY_DATABASE_URL.replace("sqlite:///", "", 1)
+    if db_path and not db_path.startswith(":"):
+        Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+
+connect_args = {"check_same_thread": False} if is_sqlite else {}
+engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args=connect_args)
+
+if is_sqlite:
+    # Enable WAL mode for better concurrency with SQLite
+    @event.listens_for(engine, "connect")
+    def set_sqlite_pragma(dbapi_connection, connection_record):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA journal_mode=WAL")
+        cursor.execute("PRAGMA synchronous=NORMAL")
+        cursor.close()
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 

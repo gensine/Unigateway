@@ -1,6 +1,11 @@
+import os
+from dotenv import load_dotenv
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
+
+load_dotenv()
+
 from database import engine, Base, SessionLocal
 from routers import services, metrics, alerts
 from ws_manager import ws_manager
@@ -24,10 +29,17 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Unified API Gateway & Health Monitor", lifespan=lifespan)
 
-# Configure CORS for the frontend React app (running on Vite dev server)
+# Configure CORS for local dev and deployed frontend origins
+default_origins = ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:3000"]
+raw_cors = os.getenv("CORS_ORIGINS") or os.getenv("CORS_ORIGIN") or ""
+env_origins = [origin.strip().rstrip("/") for origin in raw_cors.split(",") if origin.strip()]
+allow_origins = list(dict.fromkeys([*env_origins, *default_origins]))
+allow_origin_regex = os.getenv("CORS_ORIGIN_REGEX") or None
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=allow_origins,
+    allow_origin_regex=allow_origin_regex,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

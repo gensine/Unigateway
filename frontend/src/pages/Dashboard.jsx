@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { getServices } from '../api/services';
+import { getWebSocketUrl } from '../api/client';
 import { useWebSocket } from '../hooks/useWebSocket';
 import StatusCard from '../components/StatusCard';
 import FilterBar from '../components/FilterBar';
@@ -74,7 +75,7 @@ export default function Dashboard() {
    *     → browser receives it instantly
    *     → card updates on screen — no refresh needed
    */
-  useWebSocket('ws://localhost:8000/ws/live', handleWsMessage);
+  useWebSocket(getWebSocketUrl(), handleWsMessage);
 
   return (
     <div className="page-container">

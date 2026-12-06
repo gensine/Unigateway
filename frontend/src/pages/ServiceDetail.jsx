@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { getServiceById } from '../api/services';
 import { getServiceMetrics, getServiceSummary } from '../api/metrics';
+import { getWebSocketUrl } from '../api/client';
 import { useWebSocket } from '../hooks/useWebSocket';
 import LatencyChart from '../components/LatencyChart';
 import UptimeBadge from '../components/UptimeBadge';
@@ -40,7 +41,7 @@ export default function ServiceDetail() {
     fetchService();
   }, [id]);
 
-  useWebSocket('ws://localhost:8000/ws/live', (msg) => {
+  useWebSocket(getWebSocketUrl(), (msg) => {
     if (msg.type === 'STATUS_UPDATE' && msg.service_id === parseInt(id, 10)) {
       setService(prev => prev ? { ...prev, status: msg.status, latency_ms: msg.latency_ms } : prev);
       getServiceSummary(id).then(res => setSummary(res.data)).catch(() => {});
