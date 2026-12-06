@@ -16,7 +16,11 @@ if is_sqlite and SQLALCHEMY_DATABASE_URL != "sqlite:///:memory:":
         Path(db_path).parent.mkdir(parents=True, exist_ok=True)
 
 connect_args = {"check_same_thread": False} if is_sqlite else {}
-engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args=connect_args)
+engine_kwargs = {"connect_args": connect_args, "pool_pre_ping": True}
+if not is_sqlite:
+    engine_kwargs["pool_recycle"] = 300
+
+engine = create_engine(SQLALCHEMY_DATABASE_URL, **engine_kwargs)
 
 if is_sqlite:
     # Enable WAL mode for better concurrency with SQLite

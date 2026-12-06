@@ -9,14 +9,14 @@ from apscheduler.jobstores.sqlalchemy import SQLAlchemyJobStore
 import httpx
 import time
 from datetime import datetime, timezone
-from database import SessionLocal, SQLALCHEMY_DATABASE_URL
+from database import SessionLocal, engine
 from models import Service, HealthCheck
 from ws_manager import ws_manager
 from alerting import evaluate_alert_rules
 
 # Initialize the APScheduler using an async event loop and a SQLAlchemy job store.
 scheduler = AsyncIOScheduler(
-    jobstores={"default": SQLAlchemyJobStore(url=SQLALCHEMY_DATABASE_URL)}
+    jobstores={"default": SQLAlchemyJobStore(engine=engine)}
 )
 
 def start_scheduler(db):
