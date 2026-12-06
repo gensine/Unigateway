@@ -1,7 +1,13 @@
 # This file defines what valid request/response data looks like
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 from typing import Optional
-from datetime import datetime
+from datetime import datetime, timezone
+
+
+def _ensure_utc(value: Optional[datetime]) -> Optional[datetime]:
+    if value is not None and value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value
 
 # Shared properties
 class ServiceBase(BaseModel):
@@ -32,6 +38,11 @@ class ServiceResponse(ServiceBase):
     latency_ms: Optional[int] = None
     uptime_pct: float = 100.0
     last_checked: Optional[datetime] = None
+
+    @field_validator("created_at", "last_checked", mode="after")
+    @classmethod
+    def normalize_utc_dates(cls, value: Optional[datetime]) -> Optional[datetime]:
+        return _ensure_utc(value)
 
     class Config:
         from_attributes = True
@@ -69,6 +80,11 @@ class AlertEventResponse(BaseModel):
     resolved_at: Optional[datetime] = None
     status: str
     details: str
+
+    @field_validator("triggered_at", "resolved_at", mode="after")
+    @classmethod
+    def normalize_utc_dates(cls, value: Optional[datetime]) -> Optional[datetime]:
+        return _ensure_utc(value)
 
     class Config:
         from_attributes = True

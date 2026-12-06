@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { getServiceById } from '../api/services';
 import { getServiceMetrics, getServiceSummary } from '../api/metrics';
-import { getWebSocketUrl } from '../api/client';
+import { getWebSocketUrl, parseUtcDate } from '../api/client';
 import { useWebSocket } from '../hooks/useWebSocket';
 import LatencyChart from '../components/LatencyChart';
 import UptimeBadge from '../components/UptimeBadge';
@@ -53,7 +53,7 @@ export default function ServiceDetail() {
       try {
         const res = await getServiceMetrics(id, { range: timeRange });
         const data = res.data.map(d => ({
-          time: new Date(d.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          time: parseUtcDate(d.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           latency_ms: d.latency_ms
         }));
         setChartData(data);

@@ -66,7 +66,10 @@ async def poll_service(service_id: int):
         
         # Ping the target service URL with a 10-second timeout
         try:
-            async with httpx.AsyncClient() as client:
+            async with httpx.AsyncClient(
+                follow_redirects=True,
+                headers={"User-Agent": "Unigateway-HealthMonitor/1.0"}
+            ) as client:
                 resp = await client.get(url, timeout=10.0)
             
             latency_ms = int((time.monotonic() - start) * 1000)

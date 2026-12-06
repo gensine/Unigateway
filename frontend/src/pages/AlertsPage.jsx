@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { getAlertRules, createAlertRule, deleteAlertRule, getAlertEvents } from '../api/alerts';
 import { getServices } from '../api/services';
+import { parseUtcDate } from '../api/client';
 import './AlertsPage.css';
 
 export default function AlertsPage() {
@@ -73,9 +74,9 @@ export default function AlertsPage() {
 
   const getMttr = (triggered, resolved) => {
     if (!resolved) return '—';
-    const t1 = new Date(triggered);
-    const t2 = new Date(resolved);
-    const diff = Math.floor((t2 - t1) / 1000);
+    const t1 = parseUtcDate(triggered);
+    const t2 = parseUtcDate(resolved);
+    const diff = Math.max(0, Math.floor((t2 - t1) / 1000));
     const mins = Math.floor(diff / 60);
     const secs = diff % 60;
     return `${mins}m ${secs}s`;
@@ -213,8 +214,8 @@ export default function AlertsPage() {
                   <tr key={i.id} className={i.status === 'active' ? 'incident-active' : ''}>
                     <td className="fw-600">{serviceName}</td>
                     <td>{condition}</td>
-                    <td>{new Date(i.triggered_at).toLocaleString()}</td>
-                    <td>{i.resolved_at ? new Date(i.resolved_at).toLocaleString() : '—'}</td>
+                    <td>{parseUtcDate(i.triggered_at).toLocaleString()}</td>
+                    <td>{i.resolved_at ? parseUtcDate(i.resolved_at).toLocaleString() : '—'}</td>
                     <td>{getMttr(i.triggered_at, i.resolved_at)}</td>
                     <td>
                       <span className={`status-pill ${i.status === 'active' ? 'down' : 'healthy'}`}>

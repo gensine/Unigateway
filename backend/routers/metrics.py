@@ -54,7 +54,13 @@ def get_service_metrics(service_id: int, range: str = Query("24h"), db: Session 
     
     return [
         {
-            "timestamp": c.timestamp.isoformat() if hasattr(c.timestamp, 'isoformat') else str(c.timestamp),
+            "timestamp": (
+                c.timestamp.replace(tzinfo=timezone.utc)
+                if c.timestamp.tzinfo is None
+                else c.timestamp
+            ).isoformat()
+            if hasattr(c.timestamp, 'isoformat')
+            else str(c.timestamp),
             "latency_ms": c.latency_ms if c.status != "down" else None,
             "status": c.status
         } for c in checks

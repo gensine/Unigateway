@@ -24,6 +24,13 @@ export function getWebSocketUrl() {
   return `${wsProtocol}//${window.location.host}/ws/live`;
 }
 
+export function parseUtcDate(dateStr) {
+  if (!dateStr) return null;
+  if (typeof dateStr !== 'string') return new Date(dateStr);
+  const hasTimezone = /(?:Z|[+-]\d{2}:\d{2})$/i.test(dateStr);
+  return new Date(hasTimezone ? dateStr : `${dateStr}Z`);
+}
+
 /*Usually used to configure Axios.
  *
  * - Interceptors are like middleware for your HTTP requests.

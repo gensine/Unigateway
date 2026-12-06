@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import UptimeBadge from './UptimeBadge';
+import { parseUtcDate } from '../api/client';
 import './StatusCard.css';
 
 /*
@@ -26,7 +27,7 @@ export default function StatusCard({ service }) {
 
   const timeAgo = (dateStr) => {
     if (!dateStr) return 'Never';
-    const seconds = Math.floor((new Date() - new Date(dateStr)) / 1000);
+    const seconds = Math.max(0, Math.floor((new Date() - parseUtcDate(dateStr)) / 1000));
     if (seconds < 60) return `${seconds}s ago`;
     return `${Math.floor(seconds / 60)}m ago`;
   };
